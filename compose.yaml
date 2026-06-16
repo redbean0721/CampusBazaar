@@ -1,0 +1,7 @@
+﻿services:
+  campusbazaar:
+    image: campusbazaar
+    build:
+      context: .
+      dockerfile: Dockerfile
+
