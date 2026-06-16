@@ -58,16 +58,48 @@ CampusBazaar 是一個專為大學生設計的二手資源循環平台。透過�
 ## 📂 六、 系統檔案結構
 
 ```text
-CampusBazaar/
+CampusBazaar/   <-- 專案根目錄
+│
 ├── Areas/
-│   ├── Admin/      <-- 管理員總後台 (Dashboard/Users)
-│   └── Seller/     <-- 賣家後台 (ProductManagement/SalesOrders)
-├── Controllers/    <-- 前台控制器 (Home/Products/Order)
-├── Data/           <-- EF Core DbContext 與初始化腳本
-├── Models/         <-- 實體模型 (ApplicationUser, Product, Order...)
-├── ViewModels/     <-- 前端資料傳輸專用模型
-├── Views/          <-- Razor 視圖
-└── Program.cs      <-- 核心服務註冊與 Middleware 管線
+│   ├── Admin/                           <-- ⚙️ 平台管理員總後台
+│   │   ├── Controllers/
+│   │   │   ├── DashboardController.cs   <-- 數據大盤
+│   │   │   └── UsersController.cs       <-- 會員審查、強制下架
+│   │   └── Views/
+│   │
+│   └── Seller/                          <-- 🛒 賣家後台 (賣貨便模式)
+│       ├── Controllers/
+│       │   ├── ProductManagementController.cs <-- 商品上架/下架
+│       │   └── SalesOrdersController.cs       <-- 處理別人跟我買的訂單
+│       └── Views/
+│
+├── Controllers/                         <-- 🧑 前台控制器 (訪客與買家)
+│   ├── HomeController.cs                <-- 市集首頁
+│   ├── ProductsController.cs            <-- 商品瀏覽與詳情
+│   └── OrderController.cs               <-- 買家結帳與下單
+│
+├── Data/
+│   ├── ApplicationDbContext.cs          <-- EF Core 資料庫上下文 (Unique/Index 設定)
+│   └── DbInitializer.cs                 <-- Azure SQL 資料初始化腳本
+│
+├── Models/                              <-- 🗃️ 資料庫實體模型
+│   ├── ApplicationUser.cs               <-- 擴充會員欄位 (學號、是否開通賣家)
+│   ├── Category.cs                      <-- 商品分類 (教科書、3C、生活用品)
+│   ├── Product.cs                       <-- 商品主檔 (含 RowVersion 樂觀鎖)
+│   ├── Order.cs                         <-- 訂單主檔
+│   └── OrderItem.cs                     <-- 訂單明細
+│
+├── ViewModels/                          <-- 📋 前端傳輸專用模型
+│   └── ProductDetailViewModel.cs
+│
+├── Views/                               <-- 🎨 前台 Razor 網頁畫面
+│   ├── Shared/
+│   │   ├── _Layout.cshtml               <-- 買家/訪客導覽列
+│   │   └── _LoginPartial.cshtml         <-- 登入狀態控制
+│   └── ...
+│
+├── appsettings.json                     <-- Azure SQL Server 連線字串設定
+└── Program.cs                           <-- 核心服務註冊管道 (Pipeline)
 
 ```
 
