@@ -274,10 +274,7 @@ app.Run();
 
 ---
 
-### 🚀 測試流程與 Demo 劇本
-
-修改完畢後，重新啟動專案 (`dotnet run`)！
-系統啟動時，這三個帳號與兩個假商品就會自動長在 Azure 資料庫裡了。
+### 🚀 Demo
 
 1. **買家視角**：`buyer@campus.edu.tw` 密碼：`Demo123!`
 2. **賣家視角**：`seller@campus.edu.tw` 密碼：`Demo123!`
