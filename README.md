@@ -104,3 +104,181 @@ CampusBazaar/   <-- 專案根目錄
    資料庫不鎖表。
 2. **無縫權限升級**：一般買家在點擊「開通賣家」按鈕後，後端透過 `UserManager.AddToRoleAsync(user, "Seller")` 即時更新其身分，並重新整理其
    Cookie 權限，無需重新登入即可解鎖左側的「賣家專屬管理後台」。
+
+太棒了！你的系統已經完全跑起來，而且資料庫建置成功。這代表距離完成只剩下最後一步：**「身分組與權限的實測」**。
+
+為了能完美 Demo 給教授看，我們需要先準備好這三個代表性的帳號：
+
+1. **平台管理員 (Admin)**：負責審核、下架商品。
+2. **賣家 (Seller)**：負責上架商品、管理訂單。
+3. **買家 (Buyer/預設註冊)**：負責逛市集、結帳購買。
+
+既然資料庫已經建好，我們不需要手動去網頁上一個一個註冊。最專業的做法，是直接修改我們的 **`DbInitializer.cs`**
+腳本，讓系統一啟動就自動把這些「Demo 帳號」準備好，並且賦予正確的權限！
+
+---
+
+### 👑 自動產生 Demo 帳號與假資料
+
+請打開 **`Data/DbInitializer.cs`**，用以下的完整程式碼覆蓋它。
+
+這個版本不僅會建立好資料庫和分類，還會幫你建立三個完整的帳號，並順便幫「賣家」上架兩個假商品，讓你一登入就有東西可以看！
+
+```csharp
+using CampusBazaar.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace CampusBazaar.Data;
+
+public static class DbInitializer
+{
+    public static async Task InitializeAsync(
+        ApplicationDbContext context, 
+        RoleManager<IdentityRole> roleManager, 
+        UserManager<ApplicationUser> userManager)
+    {
+        // 1. 自動執行 Migrations 將結構推送到 Azure SQL
+        context.Database.Migrate();
+
+        // 2. 建立系統必要身分組
+        string[] roleNames = { "Admin", "Seller" };
+        foreach (var roleName in roleNames)
+        {
+            if (!await roleManager.RoleExistsAsync(roleName))
+            {
+                await roleManager.CreateAsync(new IdentityRole(roleName));
+            }
+        }
+
+        // 3. 建立預設的校園市集商品分類
+        if (!context.Categories.Any())
+        {
+            context.Categories.AddRange(
+                new Category { Name = "二手教科書" },
+                new Category { Name = "3C 電子產品" },
+                new Category { Name = "宿舍家具與雜物" }
+            );
+            await context.SaveChangesAsync();
+        }
+
+        // 4. 建立 Demo 專用的管理員帳號
+        var adminUser = new ApplicationUser
+        {
+            UserName = "admin@campus.edu.tw",
+            Email = "admin@campus.edu.tw",
+            StudentId = "A00000001",
+            FullName = "系統管理員",
+            EmailConfirmed = true
+        };
+        if (await userManager.FindByEmailAsync(adminUser.Email) == null)
+        {
+            await userManager.CreateAsync(adminUser, "Demo123!");
+            await userManager.AddToRoleAsync(adminUser, "Admin");
+        }
+
+        // 5. 建立 Demo 專用的賣家帳號
+        var sellerUser = new ApplicationUser
+        {
+            UserName = "seller@campus.edu.tw",
+            Email = "seller@campus.edu.tw",
+            StudentId = "B11012345",
+            FullName = "王小明 (賣家)",
+            EmailConfirmed = true
+        };
+        if (await userManager.FindByEmailAsync(sellerUser.Email) == null)
+        {
+            await userManager.CreateAsync(sellerUser, "Demo123!");
+            await userManager.AddToRoleAsync(sellerUser, "Seller");
+            
+            // 順便幫賣家上架兩個假商品
+            if (!context.Products.Any())
+            {
+                var user = await userManager.FindByEmailAsync(sellerUser.Email);
+                context.Products.AddRange(
+                    new Product {
+                        Title = "九成新 iPhone 13 Pro",
+                        Description = "女用機，電池健康度 88%，含原廠充電線。只限面交。",
+                        Price = 15000,
+                        StockQuantity = 1,
+                        Status = ProductStatus.Available,
+                        CategoryId = 2, // 3C
+                        SellerId = user!.Id
+                    },
+                    new Product {
+                        Title = "資訊管理導論 (第七版)",
+                        Description = "期末考必備！內有學長畫的重點筆記，保證 Pass。",
+                        Price = 300,
+                        StockQuantity = 5,
+                        Status = ProductStatus.Available,
+                        CategoryId = 1, // 教科書
+                        SellerId = user.Id
+                    }
+                );
+                await context.SaveChangesAsync();
+            }
+        }
+
+        // 6. 建立 Demo 專用的一般買家帳號
+        var buyerUser = new ApplicationUser
+        {
+            UserName = "buyer@campus.edu.tw",
+            Email = "buyer@campus.edu.tw",
+            StudentId = "C11298765",
+            FullName = "李大華 (買家)",
+            EmailConfirmed = true
+        };
+        if (await userManager.FindByEmailAsync(buyerUser.Email) == null)
+        {
+            await userManager.CreateAsync(buyerUser, "Demo123!");
+            // 一般買家不需要加 Role
+        }
+    }
+}
+
+```
+
+---
+
+### 🛠️ 配合修改 `Program.cs` 的呼叫方式
+
+因為我們的 `InitializeAsync` 多了一個參數 (`UserManager`)，所以 `Program.cs` 最下方呼叫的地方也要稍微修改一下：
+
+請打開 **`Program.cs`**，找到最下方 `app.Run();` 上面的初始化區塊，改成這樣：
+
+```csharp
+// ...
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        // 👇 這裡多拿一個 userManager
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        
+        // 👇 呼叫時傳入三個參數
+        await DbInitializer.InitializeAsync(context, roleManager, userManager);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "資料庫初始化失敗。");
+    }
+}
+
+app.Run();
+
+```
+
+---
+
+### 🚀 測試流程與 Demo 劇本
+
+修改完畢後，重新啟動專案 (`dotnet run`)！
+系統啟動時，這三個帳號與兩個假商品就會自動長在 Azure 資料庫裡了。
+
+1. **買家視角**：`buyer@campus.edu.tw` 密碼：`Demo123!`
+2. **賣家視角**：`seller@campus.edu.tw` 密碼：`Demo123!`
+3. **管理員視角**：`admin@campus.edu.tw` 密碼：`Demo123!`

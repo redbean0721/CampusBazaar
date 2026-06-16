@@ -1,0 +1,68 @@
+@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "逛逛市集";
+}
+
+<div class="d-flex justify-content-between align-items-end mb-4 mt-2 border-bottom pb-2">
+    <h2 class="fw-bold m-0">🛒 探索所有二手好物</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="list-group shadow-sm border-0">
+            <a asp-action="Index"
+               class="list-group-item list-group-item-action fw-bold @(Context.Request.Query["categoryId"].Count == 0 ? "active bg-warning border-warning text-dark" : "")">
+                🌟 所有分類
+            </a>
+            @foreach (var category in ViewBag.Categories as IEnumerable<Category>)
+            {
+                <a asp-action="Index" asp-route-categoryId="@category.Id"
+                   class="list-group-item list-group-item-action @(Context.Request.Query["categoryId"] == category.Id.ToString() ? "active bg-warning border-warning text-dark fw-bold" : "")">
+                    @category.Name
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        @if (!Model.Any())
+        {
+            <div class="alert alert-light border border-dashed text-center py-5">
+                <span class="fs-1 d-block mb-3">📭</span>
+                <h5 class="text-muted fw-bold">這個分類目前還沒有商品喔！</h5>
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @foreach (var item in Model)
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 rounded-3">
+                            <div class="bg-light d-flex align-items-center justify-content-center text-muted"
+                                 style="height: 180px; background: #f8f9fa;">
+                                @if (string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <span class="fs-2">📦</span>
+                                }
+                                else
+                                {
+                                    <img src="@item.ImageUrl" class="w-100 h-100" style="object-fit: cover;"
+                                         alt="@item.Title"/>
+                                }
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold fs-6 text-truncate" title="@item.Title">@item.Title</h5>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="text-danger fw-bold fs-5">NT$ @item.Price.ToString("0")</span>
+                                    <a asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-dark rounded-pill px-3">查看</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

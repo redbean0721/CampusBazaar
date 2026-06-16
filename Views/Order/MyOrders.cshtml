@@ -1,0 +1,82 @@
+@model IEnumerable<Order>
+@{
+    ViewData["Title"] = "我的訂單";
+}
+
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold mb-4 border-bottom pb-2 border-primary border-3 d-inline-block">🎫 我的購買紀錄</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border border-dashed text-center py-5 shadow-sm">
+            <span class="fs-1 d-block mb-3">📭</span>
+            <h5 class="text-muted fw-bold">您目前還沒有下過任何訂單喔！</h5>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-warning mt-3 fw-bold px-4 rounded-pill">馬上逛逛市集</a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 g-4">
+            @foreach (var order in Model)
+            {
+                <div class="col">
+                    <div class="card shadow-sm border-0 rounded-3">
+                        <div
+                            class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+                            <div>
+                                <span class="fw-bold fs-5 me-3">訂單編號：#@order.Id.ToString("0000")</span>
+                                <span class="text-muted small">@order.OrderDate.ToString("yyyy/MM/dd HH:mm")</span>
+                            </div>
+                            <div>
+                                @if (order.Status == OrderStatus.Pending)
+                                {
+                                    <span class="badge bg-warning text-dark fs-6">⏳ 處理中 (請聯絡賣家)</span>
+                                }
+                                else if (order.Status == OrderStatus.Completed)
+                                {
+                                    <span class="badge bg-success fs-6">✅ 交易完成</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary fs-6">❌ 交易取消</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless mb-0">
+                                <tbody>
+                                @foreach (var item in order.OrderItems)
+                                {
+                                    <tr> @* 👈 正確的開頭 *@
+                                        <td style="width: 60px;">
+                                            @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                            {
+                                                <img src="@item.Product.ImageUrl" class="rounded"
+                                                     style="width: 50px; height: 50px; object-fit: cover;"/>
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-light rounded text-center"
+                                                     style="width: 50px; height: 50px; line-height: 50px;">📦
+                                                </div>
+                                            }
+                                        </td>
+                                        <td class="align-middle fw-bold">@item.Product.Title</td>
+                                        <td class="align-middle text-center text-muted">x @item.Quantity</td>
+                                        <td class="align-middle text-end fw-bold text-danger">
+                                            NT$ @item.UnitPrice.ToString("0")</td>
+                                    </tr> @* 👈 結尾已經正確搬進迴圈裡面了！ *@
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-footer bg-light border-top-0 text-end py-3">
+                            <span class="text-muted me-3">訂單總額：</span>
+                            <span class="fs-4 fw-bold text-danger">NT$ @order.TotalAmount.ToString("0")</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

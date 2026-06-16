@@ -1,0 +1,85 @@
+@model IEnumerable<Order>
+@{
+    ViewData["Title"] = "系統數據大盤";
+}
+
+<h2 class="fw-bold mt-3 mb-4">🛡️ 系統總管理儀表板</h2>
+
+<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+    <div class="col">
+        <div class="card h-100 bg-primary text-white shadow border-0 rounded-3">
+            <div class="card-body">
+                <h5 class="card-title opacity-75">全站註冊會員</h5>
+                <h2 class="display-5 fw-bold mb-0">@ViewBag.TotalUsers <span class="fs-6 fw-normal">人</span></h2>
+                <div class="mt-2 text-white-50 small">其中包含 @ViewBag.TotalSellers 位認證賣家</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 bg-success text-white shadow border-0 rounded-3">
+            <div class="card-body">
+                <h5 class="card-title opacity-75">全站總交易額</h5>
+                <h2 class="display-5 fw-bold mb-0">NT$ @ViewBag.TotalRevenue.ToString("N0")</h2>
+                <div class="mt-2 text-white-50 small">共計 @ViewBag.TotalOrders 筆訂單</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 bg-warning text-dark shadow border-0 rounded-3">
+            <div class="card-body">
+                <h5 class="card-title opacity-75">市集活絡度</h5>
+                <h2 class="display-5 fw-bold mb-0">@ViewBag.ActiveProducts <span
+                        class="fs-6 fw-normal">件商品熱賣中</span></h2>
+                <div class="mt-2 text-dark opacity-50 small">已累積 @ViewBag.RemovedProducts 件下架商品</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="fw-bold mb-3 border-bottom pb-2">🚀 最新 5 筆交易動態</h4>
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted">
+            <tr>
+                <th class="ps-3">訂單編號</th>
+                <th>購買學生</th>
+                <th>交易總額</th>
+                <th>下單時間</th>
+                <th>訂單狀態</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" class="text-center py-4">目前尚無任何交易紀錄</td>
+                </tr>
+            }
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td class="ps-3 fw-bold text-secondary">#@order.Id.ToString("0000")</td>
+                    <td>@order.Buyer.FullName <span class="text-muted small">(@order.Buyer.StudentId)</span></td>
+                    <td class="text-danger fw-bold">NT$ @order.TotalAmount.ToString("0")</td>
+                    <td>@order.OrderDate.ToString("yyyy/MM/dd HH:mm")</td>
+                    <td>
+                        @if (order.Status == OrderStatus.Pending)
+                        {
+                            <span class="badge bg-warning text-dark">處理中</span>
+                        }
+                        else if (order.Status == OrderStatus.Completed)
+                        {
+                            <span class="badge bg-success">已完成</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">已取消</span>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,8 +1,67 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<Product>
+
+@{
+    ViewData["Title"] = "首頁";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-5 mb-5 bg-warning bg-opacity-10 rounded-3 shadow-sm">
+    <h1 class="display-4 fw-bold text-dark">🏫 校園一手掌握</h1>
+    <p class="lead text-muted mt-3">專屬於學生的二手資源循環市集。教科書、3C、宿舍神物都在這裡！</p>
+    <a asp-controller="Products" asp-action="Index"
+       class="btn btn-warning btn-lg fw-bold shadow mt-3 px-5 rounded-pill">開始尋寶去 🚀</a>
 </div>
+
+<div class="container">
+    <h3 class="fw-bold mb-4 border-bottom pb-2 border-warning border-3 d-inline-block">✨ 最新上架寶物</h3>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center text-muted py-5">
+                <p>目前市集還沒有人上架商品喔，快來當第一個賣家吧！</p>
+            </div>
+        }
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden product-card">
+                    @* 如果沒有圖片，顯示預設漸層背景 *@
+                    <div class="bg-light d-flex align-items-center justify-content-center text-muted"
+                         style="height: 200px; background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);">
+                        @if (string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <span class="fs-1">📦</span>
+                        }
+                        else
+                        {
+                            <img src="@item.ImageUrl" class="w-100 h-100" style="object-fit: cover;" alt="@item.Title"/>
+                        }
+                    </div>
+
+                    <div class="card-body position-relative">
+                        <span class="badge bg-primary position-absolute top-0 start-0 translate-middle ms-4 mt-1">
+                            @item.Category.Name
+                        </span>
+                        <h5 class="card-title fw-bold mt-2 text-truncate" title="@item.Title">@item.Title</h5>
+                        <p class="card-text text-danger fw-bold fs-5 mb-1">NT$ @item.Price.ToString("0")</p>
+                        <p class="text-muted small">庫存：@item.StockQuantity 件</p>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-3 text-center">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id"
+                           class="btn btn-outline-dark w-100 fw-bold">查看詳情 👀</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .product-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>

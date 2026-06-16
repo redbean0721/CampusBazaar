@@ -1,0 +1,85 @@
+@model CampusBazaar.ViewModels.ProductDetailViewModel
+@{
+    ViewData["Title"] = Model.Product.Title;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">市集大廳</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Product.Category.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+                @if (string.IsNullOrEmpty(Model.Product.ImageUrl))
+                {
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <span class="fs-1 text-muted">📦 暫無圖片</span>
+                    </div>
+                }
+                else
+                {
+                    <img src="@Model.Product.ImageUrl" class="w-100" style="object-fit: cover; max-height: 500px;"
+                         alt="@Model.Product.Title"/>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-3">@Model.Product.Title</h2>
+            <div class="d-flex align-items-center mb-3">
+                <span class="badge bg-warning text-dark fs-6 me-2">@Model.Product.Category.Name</span>
+                <span class="text-muted">上架時間：@Model.Product.CreatedAt.ToString("yyyy/MM/dd")</span>
+            </div>
+
+            <h3 class="text-danger fw-bold mb-4">NT$ @Model.Product.Price.ToString("0")</h3>
+
+            <div class="card bg-light border-0 mb-4 p-3 rounded-3 shadow-sm">
+                <h5 class="fw-bold border-bottom pb-2">商品描述</h5>
+                <p class="mb-0" style="white-space: pre-line;">@Model.Product.Description</p>
+            </div>
+
+            <div class="d-flex align-items-center mb-4 text-muted">
+                <span class="me-4">🧑‍🎓 賣家：@Model.SellerName</span>
+                <span>🆔 學號：@Model.SellerStudentId</span>
+            </div>
+
+            <hr/>
+
+            <form asp-controller="Order" asp-action="Checkout" method="post" class="mt-4">
+                <input type="hidden" name="productId" value="@Model.Product.Id"/>
+
+                <div class="row align-items-center mb-3">
+                    <div class="col-auto">
+                        <label for="orderQuantity" class="col-form-label fw-bold">購買數量：</label>
+                    </div>
+                    <div class="col-auto">
+                        <input type="number" name="orderQuantity" id="orderQuantity"
+                               class="form-control text-center fw-bold" value="1" min="1"
+                               max="@Model.Product.StockQuantity" style="width: 100px;"/>
+                    </div>
+                    <div class="col-auto">
+                        <span class="text-muted small"> (剩餘庫存：@Model.Product.StockQuantity 件)</span>
+                    </div>
+                </div>
+
+                @if (Model.Product.StockQuantity > 0 && Model.Product.Status == ProductStatus.Available)
+                {
+                    <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold shadow-sm rounded-pill"
+                            onclick="return confirm('確定要下單購買嗎？系統將為您鎖定庫存！');">
+                        🛒 立即結帳購買
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-secondary btn-lg w-100 fw-bold rounded-pill" disabled>
+                        ❌ 商品已售完或下架
+                    </button>
+                }
+            </form>
+        </div>
+    </div>
+</div>

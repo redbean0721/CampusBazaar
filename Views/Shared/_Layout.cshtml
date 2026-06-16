@@ -1,46 +1,88 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@ViewData["Title"] - CampusBazaar</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - CampusBazaar 校園市集</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
-    <link rel="stylesheet" href="~/CampusBazaar.styles.css" asp-append-version="true"/>
 </head>
-<body>
+<body class="bg-light">
 <header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CampusBazaar</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                    aria-controls="navbarSupportedContent"
+    <!-- 採用賣貨便風格的亮橘色系 -->
+    <nav
+        class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-warning shadow-sm border-bottom box-shadow mb-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-dark" asp-area="" asp-controller="Home" asp-action="Index">
+                🏫 CampusBazaar
+            </a>
+            <button class="navbar-toggler border-dark" type="button" data-bs-toggle="collapse"
+                    data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
             </button>
             <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                 <ul class="navbar-nav flex-grow-1">
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        <a class="nav-link text-dark fw-bold" asp-area="" asp-controller="Products" asp-action="Index">🛒
+                            逛逛市集</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                    </li>
+
+                    @* 權限導覽列：根據身分顯示對應的後台入口 *@
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-danger fw-bold" asp-area="Admin" asp-controller="Dashboard"
+                               asp-action="Index">🛡️ 系統總管理</a>
+                        </li>
+                    }
+                    @if (User.IsInRole("Seller"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-primary fw-bold" asp-area="Seller"
+                               asp-controller="ProductManagement" asp-action="Index">📦 我的賣場</a>
+                        </li>
+                    }
+                    else if (User.Identity!.IsAuthenticated && !User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-success fw-bold" asp-area="" asp-controller="Home"
+                               asp-action="BecomeSeller">🚀 開通賣家</a>
+                        </li>
+                    }
                 </ul>
+                <!-- 載入登入狀態區塊 -->
+                <partial name="_LoginPartial"/>
             </div>
         </div>
     </nav>
 </header>
+
 <div class="container">
     <main role="main" class="pb-3">
+        @* 顯示系統訊息的區塊 (TempData) *@
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                ✅ @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                ❌ @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
         @RenderBody()
     </main>
 </div>
 
-<footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; 2026 - CampusBazaar - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+<footer class="border-top footer text-muted bg-white mt-5">
+    <div class="container py-3">
+        &copy; 2026 - CampusBazaar 校園二手市集 (期末專題)
     </div>
 </footer>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
